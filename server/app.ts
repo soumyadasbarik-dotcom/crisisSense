@@ -125,15 +125,25 @@ export function createApp(store: IncidentStore = defaultStore) {
     const summary = await runTrustEvaluation({ forceFallback });
     res.json(summary);
   });
-
-  // Serve built client static files in production
+// Serve built client static files in production
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  const clientDist = path.resolve(__dirname, '..');
-  if (fs.existsSync(clientDist)) {
+  const clientDist = [
+    path.resolve(__dirname, '..'),
+    path.resolve(__dirname, '../client'),
+    path.resolve(__dirname, '../../client'),
+    path.resolve(process.cwd(), 'dist'),
+    path.resolve(process.cwd(), 'dist/client'),
+  ].find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+
+  if (clientDist) {
     app.use(express.static(clientDist));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       res.sendFile(path.join(clientDist, 'index.html'));
+    });
+  } else {
+    app.get('/', (_req, res) => {
+      res.status(500).send(`index.html not found. Checked from ${__dirname} and ${process.cwd()}`);
     });
   }
 
