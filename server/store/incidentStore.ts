@@ -182,42 +182,22 @@ export class IncidentStore {
     this.incidents[idx] = next;
     return next;
   }
-
-  async stepReplay(options?: { forceFallback?: boolean }): Promise<{
-    done: boolean;
-    cursor: number;
-    total: number;
-    item?: (typeof SIMULATE_NIGHT_MESSAGES)[number];
-    result?: { action: 'created' | 'merged'; incident: IncidentRecord };
-  }> {
-    if (this.replayCursor >= SIMULATE_NIGHT_MESSAGES.length) {
-      return {
-        done: true,
-        cursor: this.replayCursor,
-        total: SIMULATE_NIGHT_MESSAGES.length,
-      };
-    }
-
-    const item = SIMULATE_NIGHT_MESSAGES[this.replayCursor];
-    this.replayCursor++;
-
-    const ingested = await this.ingestMessages([item.message], options);
+async stepReplay(_options?: { forceFallback?: boolean }) {
     return {
-      done: this.replayCursor >= SIMULATE_NIGHT_MESSAGES.length,
-      cursor: this.replayCursor,
-      total: SIMULATE_NIGHT_MESSAGES.length,
-      item,
-      result: ingested.results[0],
+      done: true,
+      cursor: 0,
+      total: 0,
     };
   }
 
   getReplayState() {
     return {
-      cursor: this.replayCursor,
-      total: SIMULATE_NIGHT_MESSAGES.length,
-      done: this.replayCursor >= SIMULATE_NIGHT_MESSAGES.length,
+      cursor: 0,
+      total: 0,
+      done: true,
     };
   }
+
 
   reset() {
     this.incidents = [];
