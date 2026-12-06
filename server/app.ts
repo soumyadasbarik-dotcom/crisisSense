@@ -128,7 +128,7 @@ export function createApp(store: IncidentStore = defaultStore) {
 
   // Serve built client static files in production
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  const clientDist = path.resolve(__dirname, '../../client');
+  const clientDist = path.resolve(__dirname, '../..');
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
     app.get('*', (req, res, next) => {
